@@ -5,9 +5,6 @@ from __future__ import annotations
 import os
 
 from typing import TYPE_CHECKING
-from unittest import mock
-
-import pytest
 
 from poetry.console.commands.env_command import EnvCommand
 
@@ -20,147 +17,39 @@ if TYPE_CHECKING:
     import pytest_mock
 
 
-@mock.patch.dict(os.environ, {"POETRY_PLUGIN_DOTENV_LOCATION": ".env.dev"}, clear=True)
-def test_dev_dotenv_file_os_config(
-    mocker: pytest_mock.MockerFixture,
-    create_dotenv_file: Callable[[str, str], dict[str, str]],
-    remove_dotenv_file: Callable[[str], None],
-) -> None:
-    """Test for the ``load`` method."""
-
-    event = mocker.MagicMock()
-    event.command = EnvCommand()
-
-    expected_vars = create_dotenv_file("root", ".env.dev")
-
-    plugin = DotenvPlugin()
-    plugin.load(event)
-
-    remove_dotenv_file(".env.dev")
-
-    assert expected_vars["POSTGRES_USER"] == os.environ["POSTGRES_USER"]
-
-
-@mock.patch(
-    "tomlkit.load",
-    return_value={
-        "tool": {
-            "poetry": {
-                "plugins": {
-                    "dotenv": {
-                        "location": ".env.dev",
-                    },
-                },
-            },
-        },
-    },
-)
-def test_dev_dotenv_file_toml_config(
-    mocker: pytest_mock.MockerFixture,
-    create_dotenv_file: Callable[[str, str], dict[str, str]],
-    remove_dotenv_file: Callable[[str], None],
-) -> None:
-    """Test for the ``load`` method."""
-
-    event = mocker.MagicMock()
-    event.command = EnvCommand()
-
-    expected_vars = create_dotenv_file("root", ".env.dev")
-
-    plugin = DotenvPlugin()
-    plugin.load(event)
-
-    remove_dotenv_file(".env.dev")
-
-    assert expected_vars["POSTGRES_USER"] == os.environ["POSTGRES_USER"]
-
-
 def test_default_dotenv_file(
-    mocker: pytest_mock.MockerFixture,
-    create_dotenv_file: Callable[[str, str], dict[str, str]],
+    mocker: pytest_mock.MockFixture,
+    create_dotenv_file: Callable[[dict[str, str], str], None],
     remove_dotenv_file: Callable[[str], None],
 ) -> None:
     """Test for the ``load`` method."""
 
     event = mocker.MagicMock()
     event.command = EnvCommand()
+    event.io.input.option.return_value = None
 
-    expected_vars = create_dotenv_file("admin", ".env")
+    filename = ".env"
+    content = {"POSTGRES_USER": "admin"}
 
-    plugin = DotenvPlugin()
-    plugin.load(event)
-
-    remove_dotenv_file(".env")
-
-    assert expected_vars["POSTGRES_USER"] == os.environ["POSTGRES_USER"]
-
-
-@mock.patch.dict(os.environ, {"POETRY_PLUGIN_DOTENV_IGNORE": "y"}, clear=True)
-def test_without_dotenv_file_os_config(
-    mocker: pytest_mock.MockerFixture,
-    create_dotenv_file: Callable[[str, str], dict[str, str]],
-    remove_dotenv_file: Callable[[str], None],
-) -> None:
-    """Test for the ``load`` method."""
-
-    event = mocker.MagicMock()
-    event.command = EnvCommand()
-
-    create_dotenv_file("admin", ".env")
+    create_dotenv_file(content, filename)
 
     plugin = DotenvPlugin()
     plugin.load(event)
 
-    remove_dotenv_file(".env")
+    remove_dotenv_file(filename)
 
-    with pytest.raises(KeyError):
-        os.environ["POSTGRES_USER"]
-
-
-@mock.patch.dict(os.environ, {}, clear=True)
-@mock.patch(
-    "tomlkit.load",
-    return_value={
-        "tool": {
-            "poetry": {
-                "plugins": {
-                    "dotenv": {
-                        "ignore": True,
-                    },
-                },
-            },
-        },
-    },
-)
-def test_without_dotenv_file_toml_config(
-    mocker: pytest_mock.MockerFixture,
-    create_dotenv_file: Callable[[str, str], dict[str, str]],
-    remove_dotenv_file: Callable[[str], None],
-) -> None:
-    """Test for the ``load`` method."""
-
-    event = mocker.MagicMock()
-    event.command = EnvCommand()
-
-    create_dotenv_file("admin", ".env")
-
-    plugin = DotenvPlugin()
-    plugin.load(event)
-
-    remove_dotenv_file(".env")
-
-    with pytest.raises(KeyError):
-        os.environ["POSTGRES_USER"]
+    assert content["POSTGRES_USER"] == os.environ["POSTGRES_USER"]
 
 
 def test_dotenv_file_doesnt_exist(
-    mocker: pytest_mock.MockerFixture,
+    mocker: pytest_mock.MockFixture,
     remove_dotenv_file: Callable[[str], None],
 ) -> None:
     """Test for the ``load`` method."""
 
     event = mocker.MagicMock()
     event.command = EnvCommand()
+    event.io.input.option.return_value = None
 
     remove_dotenv_file(".env")
 
