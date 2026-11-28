@@ -7,8 +7,7 @@ on:
         description: "Version override (leave empty to auto-detect from commits)"
         required: false
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: release
@@ -17,11 +16,13 @@ concurrency:
 jobs:
   tag:
     runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: write
     outputs:
       tag: v${{ steps.version.outputs.version }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7 # zizmor: ignore[artipacked]
         with:
           fetch-depth: 0
 
@@ -60,7 +61,9 @@ jobs:
           echo "resolved version: ${VERSION}"
 
       - name: Update version
-        run: poetry version "${{ steps.version.outputs.version }}"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: poetry version "$VERSION"
 
       - name: Generate changelog
         uses: orhun/git-cliff-action@v4
@@ -68,8 +71,9 @@ jobs:
           args: --tag v${{ steps.version.outputs.version }} --output CHANGELOG.md
 
       - name: Commit and tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add pyproject.toml CHANGELOG.md
@@ -91,12 +95,15 @@ jobs:
   release:
     needs: tag
     runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
           ref: ${{ needs.tag.outputs.tag }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Download release notes
         uses: actions/download-artifact@v8
@@ -104,10 +111,10 @@ jobs:
           name: notes
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ needs.tag.outputs.tag }}
-          body_path: notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.tag.outputs.tag }}
+        run: gh release create "$TAG" --title "$TAG" --notes-file notes.md
 
   publish-pypi:
     needs: [tag, release]
@@ -120,6 +127,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ needs.tag.outputs.tag }}
+          persist-credentials: false
 
       - name: Setup Python
         uses: actions/setup-python@v7
