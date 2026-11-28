@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.1] - 2026-11-28
+
+### Build
+
+- **just**: Audit the whole repository with zizmor
+- **deps**: Bump dev dependencies and drop coverage
+- **just**: Add workflow audit and refresh recipes
+
+### CI/CD
+
+- Add python test matrix and zizmor workflow audit
+
+### Documentation
+
+- Update ci and just recipe descriptions
+
 ## [4.0.0] - 2026-11-20
 
 ### Build
@@ -26,6 +42,10 @@ All notable changes to this project will be documented in this file.
 ### Refactor
 
 - **dotenv**: Annotate _get_stream as a Generator
+
+### Release
+
+- V4.0.0
 
 ## [3.3.4] - 2026-09-20
 
