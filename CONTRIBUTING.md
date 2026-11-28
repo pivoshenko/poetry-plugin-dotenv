@@ -59,7 +59,7 @@ Concrete examples, API sketches, UI mockups, or references are helpful when rele
 
 ### Local Development
 
-This repo needs Python 3.14, [Poetry](https://python-poetry.org) for dependency management, and `just`.
+This repo develops on Python 3.14 (it supports 3.11 and newer), [Poetry](https://python-poetry.org) for dependency management, and `just`.
 
 This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
@@ -71,11 +71,13 @@ This project uses [`just`](https://github.com/casey/just) as its task runner. Ru
 | `just format-package` | Applies Ruff autofixes, including its pyupgrade rules, and formatting in place |
 | `just lint` | Runs `lint-package` |
 | `just lint-package` | Lints the project with Ruff and type-checks it with ty |
-| `just audit` | Runs `audit-package` |
+| `just audit` | Runs `audit-package` and `audit-workflows` |
 | `just audit-package` | Checks the locked dependencies for known vulnerabilities: exports `poetry.lock` with poetry-plugin-export and audits it with pip-audit, both through `uvx` |
+| `just audit-workflows` | Audits the GitHub Actions workflows for security issues with zizmor |
 | `just test` | Runs `test-package` |
-| `just test-package` | Runs the test suite with pytest, skipped when the `.no-tests` sentinel is present |
-| `just check` | Runs `lint` then `test` in sequence |
+| `just test-package` | Runs the test suite with pytest |
+| `just check` | Runs `lint`, `audit` then `test` in sequence |
+| `just refresh` | Runs `install`, `update`, `format`, then `check` |
 | `just update` | Runs `update-package` |
 | `just update-package` | Upgrades locked dependencies |
 
@@ -92,7 +94,7 @@ Workflows live in `.github/workflows`:
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| CI | Push to `main`, pull requests, `workflow_dispatch` | One job on `ubuntu-24.04-arm`: `ci-package` sets up just, Python 3.14, Poetry and uv, then installs the project, lints it, runs `just audit-package` (no project install needed) and runs the test suite through the `*-package` recipes |
+| CI | Push to `main`, pull requests, `workflow_dispatch` | Three jobs on `ubuntu-24.04-arm`: `ci-package` sets up just, Python 3.14, Poetry and uv, then installs the project, lints it and runs `just audit-package`; `test-package` is a matrix over Python 3.11, 3.12, 3.13 and 3.14 that sets up just, that Python and Poetry, selects it with `poetry env use`, installs the project and runs the test suite; `ci-workflows` audits the workflows with zizmor. The first two go through the `*-package` recipes |
 | Release | `workflow_dispatch` (optional `version` input) | Three chained jobs, all on `ubuntu-24.04-arm`: `tag` resolves the next version from the `version` input (must be `MAJOR.MINOR.PATCH`) or from the commit history via git-cliff, bumps the version in `pyproject.toml`, regenerates `CHANGELOG.md`, then commits and pushes `main` with the new tag and uploads the release notes as the `notes` artifact; `release` (needs `tag`) publishes the GitHub Release with those notes as its body; `publish-pypi` (needs `tag` and `release`) builds the package and uploads it to PyPI with OIDC trusted publishing |
 
 CI must be green before a pull request is merged.
