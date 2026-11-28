@@ -13,7 +13,7 @@ audit-package:
 check: lint audit test
 
 audit-workflows:
-    zizmor .github/workflows
+    zizmor .
 
 format: format-package
 
