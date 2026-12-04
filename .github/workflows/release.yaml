@@ -114,7 +114,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.tag.outputs.tag }}
-        run: gh release create "$TAG" --title "$TAG" --notes-file notes.md
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
 
   publish-pypi:
     needs: [tag, release]
