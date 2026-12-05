@@ -3,15 +3,34 @@
 from __future__ import annotations
 
 import typing
+import pathlib
 
 from poetry_plugin_dotenv import dotenv
 
 
 if typing.TYPE_CHECKING:  # pragma: no cover
-    import pathlib
+    from cleo.commands.command import Command
+    from cleo.io.io import IO
 
     from poetry_plugin_dotenv import configurator
     from poetry_plugin_dotenv import logging
+
+
+def resolve_working_dir(command: Command, io: IO) -> pathlib.Path:
+    """Return the directory Poetry treats as the project root for this command.
+
+    Poetry 2 has already changed into ``--directory`` by the time plugins run, and its
+    ``project_directory`` is an absolute ``--project`` path, or else ``--directory`` exactly as
+    given, which is relative to where Poetry started and therefore means the current directory.
+    Poetry 1 neither changes directory nor knows ``--project``, so ``--directory`` is used as given.
+    """
+    project_directory = getattr(command.application, "project_directory", None)
+    if project_directory is not None:
+        project_directory = pathlib.Path(project_directory)
+        return project_directory if project_directory.is_absolute() else pathlib.Path.cwd()
+
+    directory_option = io.input.option("directory") if io.input.has_option("directory") else None
+    return pathlib.Path(directory_option) if directory_option else pathlib.Path.cwd()
 
 
 def load(logger: logging.Logger, config: configurator.Config, working_dir: pathlib.Path) -> None:
@@ -50,5 +69,9 @@ def _determine_filepaths(
 
         return filepaths
 
-    filepath = dotenv.core.find(usecwd=True)
-    return [filepath] if filepath else []
+    for directory in dotenv.core.walk_to_root(working_dir):
+        filepath = directory / ".env"
+        if filepath.is_file():
+            return [filepath]
+
+    return []
