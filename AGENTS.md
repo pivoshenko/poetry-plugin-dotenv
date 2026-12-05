@@ -48,6 +48,8 @@ poetry self remove poetry-plugin-dotenv
 
 `-v` is mandatory: every plugin message is logged at `Verbosity.VERBOSE`, and the plugin runs before the main command, so without it there is no output at all. `configs/` holds the `location` and `ignore` variants; `demo.tape` drives the same sequence for the VHS recording.
 
+For scripted verification that never touches the global Poetry, use the `verify-poetry-plugin-dotenv` skill in `.claude/skills/verify-poetry-plugin-dotenv/`. Its `vpd` helper runs an isolated host Poetry in a throwaway sandbox and records evidence under `.tmp/verify-poetry-plugin-dotenv/`. Its `features/` directory maps each user-facing feature to exact commands.
+
 ## Architecture
 
 Runtime flow, all under `src/poetry_plugin_dotenv/`:

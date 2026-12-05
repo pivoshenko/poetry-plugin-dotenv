@@ -1,0 +1,440 @@
+#!/usr/bin/env bash
+# vpd - drive poetry-plugin-dotenv inside a real, isolated host Poetry
+# Usage: vpd help
+set -euo pipefail
+
+# == Paths ==
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel)"
+EVIDENCE_ROOT="$REPO/.tmp/verify-poetry-plugin-dotenv"
+EXAMPLES="$REPO/docs/examples"
+CURRENT_FILE="$EVIDENCE_ROOT/current"
+
+die() {
+  echo "vpd: $*" >&2
+  exit 2
+}
+
+usage() {
+  cat <<'EOF'
+vpd launch [--poetry SPEC] [--python VER]   start a run: sandbox + host Poetry
+vpd doctor                                  read-only health check of the current run
+vpd where                                   print run id, sandbox, evidence dir, host
+vpd project NAME [--config default|location|ignore|FILE]
+                                            make a sandbox project from docs/examples
+vpd path NAME                               print the absolute path of a sandbox project
+vpd run NAME [--env K=V]... [--from DIR] [--tag LABEL] -- POETRY_ARGS...
+                                            run host Poetry in the project, record evidence
+vpd activate NAME [--shell PATH] [--env K=V]... [--send CMDS] [--tag LABEL] [-- POETRY_ARGS...]
+                                            drive `poetry activate -v` in a PTY via expect
+vpd cleanup                                 delete the sandbox, keep the evidence
+
+Run selection: the current run (pointer file) unless VPD_RUN=<id> is set.
+EOF
+}
+
+# == Run State ==
+
+run_id() {
+  if [ -n "${VPD_RUN:-}" ]; then
+    echo "$VPD_RUN"
+  elif [ -f "$CURRENT_FILE" ]; then
+    cat "$CURRENT_FILE"
+  else
+    die "no current run - start one with: vpd launch"
+  fi
+}
+
+load_run() {
+  RUN_ID="$(run_id)"
+  EVIDENCE="$EVIDENCE_ROOT/$RUN_ID"
+  [ -d "$EVIDENCE" ] || die "unknown run $RUN_ID (no $EVIDENCE)"
+  SANDBOX="$(cat "$EVIDENCE/sandbox")"
+  HOST_BIN="$(cat "$EVIDENCE/host_bin")"
+}
+
+require_sandbox() {
+  [ -f "$SANDBOX/.vpd-sandbox" ] || die "sandbox $SANDBOX is gone - run: vpd cleanup && vpd launch"
+  [ "$(cat "$SANDBOX/.vpd-sandbox")" = "$RUN_ID" ] || die "sandbox marker does not match run $RUN_ID"
+}
+
+project_dir() {
+  local dir="$SANDBOX/projects/$1"
+  [ -d "$dir" ] || die "no project '$1' in run $RUN_ID - create it with: vpd project $1"
+  echo "$dir"
+}
+
+next_slot() {
+  local tag="$1" n
+  n=$(find "$EVIDENCE" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
+  n=$((n + 1))
+  printf '%s/%02d-%s' "$EVIDENCE" "$n" "$tag"
+}
+
+# Poetry never sees the caller's environment or dotfiles: only this allowlist plus explicit
+# --env values, and a sandbox HOME so no user shell rc or Poetry config is read
+isolated_env() {
+  ENV_CMD=(env -i
+    "HOME=$SANDBOX/home"
+    "XDG_CONFIG_HOME=$SANDBOX/home/.config"
+    "XDG_CACHE_HOME=$SANDBOX/home/.cache"
+    "XDG_DATA_HOME=$SANDBOX/home/.local/share"
+    "USER=${USER:-vpd}"
+    "LANG=${LANG:-en_US.UTF-8}"
+    "TERM=${TERM:-xterm-256color}"
+    "TMPDIR=${TMPDIR:-/tmp}"
+    "PATH=$HOST_BIN:/usr/bin:/bin:/usr/sbin:/sbin"
+    "SHELL=/bin/bash"
+    "BASH_SILENCE_DEPRECATION_WARNING=1"
+    "POETRY_CONFIG_DIR=$SANDBOX/poetry/config"
+    "POETRY_CACHE_DIR=$SANDBOX/poetry/cache"
+    "POETRY_DATA_DIR=$SANDBOX/poetry/data"
+    "POETRY_VIRTUALENVS_IN_PROJECT=true"
+    "POETRY_NO_INTERACTION=1"
+  )
+}
+
+# == Commands ==
+
+cmd_launch() {
+  local spec="" python="3.11"
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --poetry) spec="$2"; shift 2 ;;
+      --python) python="$2"; shift 2 ;;
+      *) die "launch: unknown argument $1" ;;
+    esac
+  done
+
+  if [ -z "${VPD_PARALLEL:-}" ] && [ -f "$CURRENT_FILE" ]; then
+    local old
+    old="$(cat "$CURRENT_FILE")"
+    if [ -f "$EVIDENCE_ROOT/$old/sandbox" ] && [ -d "$(cat "$EVIDENCE_ROOT/$old/sandbox")" ]; then
+      die "run $old is still live - run 'vpd cleanup' first, or VPD_PARALLEL=1 vpd launch for a second run"
+    fi
+  fi
+
+  if [ -z "$spec" ]; then
+    [ -x "$REPO/.venv/bin/poetry" ] || die "no $REPO/.venv/bin/poetry - run 'just install' first"
+  else
+    command -v uv >/dev/null || die "--poetry needs uv on PATH"
+  fi
+
+  RUN_ID="$(date +%Y%m%d-%H%M%S)-$$"
+  EVIDENCE="$EVIDENCE_ROOT/$RUN_ID"
+  mkdir -p "$EVIDENCE"
+  SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/vpd.XXXXXX")"
+  SANDBOX="$(cd "$SANDBOX" && pwd -P)"
+  echo "$RUN_ID" >"$SANDBOX/.vpd-sandbox"
+  mkdir -p "$SANDBOX/projects" "$SANDBOX/poetry" "$SANDBOX/home"
+  echo "$SANDBOX" >"$EVIDENCE/sandbox"
+
+  if [ -z "$spec" ]; then
+    HOST_BIN="$REPO/.venv/bin"
+    echo "repo-venv" >"$EVIDENCE/host_kind"
+  else
+    if ! { uv venv -q --python "$python" "$SANDBOX/host" &&
+      uv pip install -q --python "$SANDBOX/host/bin/python" "poetry$spec" -e "$REPO"; }; then
+      chmod -R u+w "$SANDBOX"
+      rm -rf "$SANDBOX"
+      echo "host install failed" >"$EVIDENCE/launch_failed"
+      die "launch: could not build a host with poetry$spec on python $python (sandbox removed, log kept in $EVIDENCE)"
+    fi
+    HOST_BIN="$SANDBOX/host/bin"
+    echo "scratch poetry$spec python$python" >"$EVIDENCE/host_kind"
+  fi
+  echo "$HOST_BIN" >"$EVIDENCE/host_bin"
+  git -C "$REPO" rev-parse HEAD >"$EVIDENCE/git_head"
+  git -C "$REPO" status --porcelain >"$EVIDENCE/git_status"
+
+  [ -n "${VPD_PARALLEL:-}" ] || echo "$RUN_ID" >"$CURRENT_FILE"
+
+  echo "run:      $RUN_ID"
+  echo "sandbox:  $SANDBOX"
+  echo "evidence: $EVIDENCE"
+  echo "host:     $("$HOST_BIN/poetry" --version)"
+  [ -z "${VPD_PARALLEL:-}" ] || echo "parallel run - prefix every vpd call with VPD_RUN=$RUN_ID"
+  echo "ready - next: vpd doctor"
+}
+
+cmd_where() {
+  load_run
+  echo "run:      $RUN_ID"
+  echo "sandbox:  $SANDBOX"
+  echo "evidence: $EVIDENCE"
+  echo "host:     $HOST_BIN ($(cat "$EVIDENCE/host_kind"))"
+}
+
+cmd_doctor() {
+  load_run
+  local fail=0 out
+  check() {
+    if [ "$1" = ok ]; then echo "ok    $2"; else echo "FAIL  $2"; fail=1; fi
+  }
+
+  if [ -f "$SANDBOX/.vpd-sandbox" ] && [ "$(cat "$SANDBOX/.vpd-sandbox")" = "$RUN_ID" ]; then
+    check ok "sandbox $SANDBOX belongs to run $RUN_ID"
+  else
+    check fail "sandbox $SANDBOX missing or not ours"
+  fi
+
+  if out="$("$HOST_BIN/poetry" --version 2>&1)"; then
+    check ok "host poetry: $out ($(cat "$EVIDENCE/host_kind"))"
+  else
+    check fail "host poetry does not run: $out"
+  fi
+
+  out="$("$HOST_BIN/python" -c 'import poetry_plugin_dotenv as m; print(m.__file__)' 2>&1 || true)"
+  case "$out" in
+    "$REPO/src/poetry_plugin_dotenv/"*) check ok "plugin imported from this checkout: $out" ;;
+    *) check fail "plugin not imported from $REPO/src: $out" ;;
+  esac
+
+  local want have
+  want="$(sed -n 's/^version = "\(.*\)"/\1/p' "$REPO/pyproject.toml" | head -1)"
+  have="$("$HOST_BIN/python" -c 'import importlib.metadata as m; print(m.version("poetry-plugin-dotenv"))' 2>&1 || true)"
+  if [ "$want" = "$have" ]; then
+    check ok "installed metadata version $have matches pyproject.toml"
+  else
+    check fail "installed metadata version '$have' != pyproject.toml '$want' - reinstall the host"
+  fi
+
+  isolated_env
+  if out="$(cd "$SANDBOX" && "${ENV_CMD[@]}" poetry list 2>&1)" && echo "$out" | grep -qE '^ +activate +Load environment variables'; then
+    check ok "plugin registered: 'poetry list' shows the activate command"
+  else
+    check fail "'poetry list' does not show the plugin's activate command"
+  fi
+
+  local dir hit=""
+  dir="$(dirname "$SANDBOX")"
+  while :; do
+    [ -f "$dir/.env" ] && hit="$hit $dir/.env"
+    [ "$dir" = / ] && break
+    dir="$(dirname "$dir")"
+  done
+  if [ -z "$hit" ]; then
+    check ok "no .env in any ancestor of the sandbox"
+  else
+    check fail "ancestor .env would leak into default discovery:$hit"
+  fi
+
+  local ambient
+  ambient="$(env | grep -E '^POETRY_PLUGIN_DOTENV_' | cut -d= -f1 | tr '\n' ' ' || true)"
+  if [ -n "$ambient" ]; then
+    echo "info  caller shell sets ${ambient}- vpd run strips it; pass --env to test env config"
+  fi
+
+  echo "info  checkout $(git -C "$REPO" rev-parse --short HEAD)$(git -C "$REPO" diff --quiet HEAD -- src || echo ' + uncommitted src changes')"
+  [ "$fail" = 0 ] && echo "doctor: healthy" || echo "doctor: NOT healthy - do not drive this run"
+  return "$fail"
+}
+
+cmd_project() {
+  load_run
+  require_sandbox
+  local name="${1:-}" config="default"
+  [ -n "$name" ] || die "project: NAME required"
+  shift
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --config) config="$2"; shift 2 ;;
+      *) die "project: unknown argument $1" ;;
+    esac
+  done
+  local src
+  case "$config" in
+    default) src="$EXAMPLES/configs/pyproject.toml" ;;
+    location) src="$EXAMPLES/configs/pyproject_location.toml" ;;
+    ignore) src="$EXAMPLES/configs/pyproject_ignore.toml" ;;
+    *) src="$config" ;;
+  esac
+  [ -f "$src" ] || die "project: config file $src not found"
+
+  local dir="$SANDBOX/projects/$name"
+  [ ! -e "$dir" ] || die "project $name already exists at $dir"
+  mkdir -p "$dir"
+  cp "$EXAMPLES/.env" "$EXAMPLES/.env.dev" "$EXAMPLES/.env.prod" "$dir/"
+  cp "$src" "$dir/pyproject.toml"
+  # Verification scaffolding: docs/examples/main.py prints nothing, so projects get a probe
+  cat >"$dir/probe.py" <<'PY'
+"""Print selected environment variables as JSON (vpd verification scaffolding)."""
+
+import json
+import os
+import sys
+
+names = sys.argv[1:] or ["DB__HOST", "DB__DBNAME", "DB__USER", "DB__ENGINE"]
+print(json.dumps({name: os.environ.get(name) for name in names}, sort_keys=True))
+PY
+  echo "$dir"
+}
+
+cmd_path() {
+  load_run
+  project_dir "${1:?path: NAME required}"
+}
+
+cmd_run() {
+  load_run
+  require_sandbox
+  local name="${1:-}"
+  [ -n "$name" ] || die "run: NAME required"
+  shift
+  local from="" tag="run" extra=()
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --env) extra+=("$2"); shift 2 ;;
+      --from) from="$2"; shift 2 ;;
+      --tag) tag="$2"; shift 2 ;;
+      --) shift; break ;;
+      *) die "run: unknown argument $1 (poetry args go after --)" ;;
+    esac
+  done
+  [ $# -gt 0 ] || die "run: poetry arguments required after --"
+  local dir
+  dir="$(project_dir "$name")"
+  [ -n "$from" ] || from="$dir"
+
+  local slot code
+  slot="$(next_slot "$tag")"
+  mkdir -p "$slot"
+  isolated_env
+  {
+    echo "cwd: $from"
+    echo "project: $dir"
+    echo "env: ${extra[*]+${extra[*]}}"
+    printf 'argv: poetry'
+    printf ' %q' "$@"
+    echo
+  } >"$slot/command.txt"
+
+  set +e
+  (cd "$from" && "${ENV_CMD[@]}" ${extra[@]+"${extra[@]}"} poetry "$@") >"$slot/stdout.txt" 2>"$slot/stderr.txt"
+  code=$?
+  set -e
+  echo "$code" >"$slot/exit_code.txt"
+
+  cat "$slot/command.txt"
+  echo "--- stdout"
+  cat "$slot/stdout.txt"
+  echo "--- stderr"
+  cat "$slot/stderr.txt"
+  echo "--- exit code: $code"
+  echo "--- evidence: $slot"
+  return "$code"
+}
+
+cmd_activate() {
+  load_run
+  require_sandbox
+  command -v expect >/dev/null || die "activate: needs expect on PATH"
+  local name="${1:-}"
+  [ -n "$name" ] || die "activate: NAME required"
+  shift
+  local shell="/bin/bash" tag="activate" extra=()
+  local send='env | grep -E "^(VIRTUAL_ENV|DB__)" | sort'
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --shell) shell="$2"; shift 2 ;;
+      --env) extra+=("$2"); shift 2 ;;
+      --send) send="$2"; shift 2 ;;
+      --tag) tag="$2"; shift 2 ;;
+      --) shift; break ;;
+      *) die "activate: unknown argument $1" ;;
+    esac
+  done
+  local dir slot code
+  dir="$(project_dir "$name")"
+  slot="$(next_slot "$tag")"
+  mkdir -p "$slot"
+  isolated_env
+  {
+    echo "cwd: $dir"
+    echo "shell: $shell"
+    echo "env: ${extra[*]+${extra[*]}}"
+    printf 'argv: poetry activate -v'
+    [ $# -eq 0 ] || printf ' %q' "$@"
+    echo
+    echo "send: $send"
+  } >"$slot/command.txt"
+
+  # The typed line splits the sentinels with "" so only the shell's output matches them
+  cat >"$slot/session.exp" <<'EXP'
+set timeout 120
+log_file -noappend $env(VPD_TRANSCRIPT)
+spawn -noecho {*}$argv
+expect {
+  -re {Loading environment variables|Not loading environment variables|Could not load environment variables} {}
+  eof { puts "\nvpd: poetry exited before loading anything"; exit 3 }
+  timeout { puts "\nvpd: no plugin log line within 120s"; exit 4 }
+}
+sleep 2
+send -- "echo __VPD_B\"\"EGIN__; $env(VPD_SEND); echo __VPD_E\"\"ND__; exit\r"
+expect {
+  "__VPD_END__" {}
+  eof { puts "\nvpd: shell exited without printing the end sentinel"; exit 5 }
+  timeout { puts "\nvpd: end sentinel not seen within 120s"; exit 6 }
+}
+expect {
+  eof {}
+  timeout { puts "\nvpd: shell did not exit"; exit 7 }
+}
+lassign [wait] pid spawnid os_error value
+exit $value
+EXP
+
+  set +e
+  (cd "$dir" && VPD_TRANSCRIPT="$slot/transcript.raw" VPD_SEND="$send" \
+    expect -f "$slot/session.exp" -- "${ENV_CMD[@]}" "SHELL=$shell" "TERM=dumb" ${extra[@]+"${extra[@]}"} poetry activate -v "$@") >/dev/null 2>&1
+  code=$?
+  set -e
+  echo "$code" >"$slot/exit_code.txt"
+  LC_ALL=C tr -d '\r' <"$slot/transcript.raw" \
+    | LC_ALL=C sed -E $'s/\x1b[]P][^\x07\x1b]*(\x07|\x1b\\\\)//g; s/\x1b\\[[0-9;?<=>]*[ -/]*[@-~]//g; s/\x1b[=>]//g' >"$slot/transcript.txt"
+  awk '/__VPD_BEGIN__$/{on=1; next} /__VPD_END__$/{on=0} on' "$slot/transcript.txt" >"$slot/result.txt"
+
+  cat "$slot/command.txt"
+  echo "--- transcript"
+  cat "$slot/transcript.txt"
+  echo "--- result (between sentinels)"
+  cat "$slot/result.txt"
+  echo "--- exit code: $code"
+  echo "--- evidence: $slot"
+  return "$code"
+}
+
+cmd_cleanup() {
+  load_run
+  if [ -f "$SANDBOX/.vpd-sandbox" ] && [ "$(cat "$SANDBOX/.vpd-sandbox")" = "$RUN_ID" ]; then
+    # virtualenv's app-data cache under the sandbox HOME is read-only
+    chmod -R u+w "$SANDBOX"
+    rm -rf "$SANDBOX"
+    echo "removed sandbox $SANDBOX"
+  elif [ -e "$SANDBOX" ]; then
+    die "refusing to delete $SANDBOX: marker missing or not run $RUN_ID"
+  else
+    echo "sandbox $SANDBOX already gone"
+  fi
+  if [ -f "$CURRENT_FILE" ] && [ "$(cat "$CURRENT_FILE")" = "$RUN_ID" ]; then
+    rm -f "$CURRENT_FILE"
+  fi
+  echo "evidence kept: $EVIDENCE"
+  find "$EVIDENCE" -mindepth 1 -maxdepth 1 | sort
+}
+
+# == Dispatch ==
+
+case "${1:-help}" in
+  launch) shift; cmd_launch "$@" ;;
+  doctor) shift; cmd_doctor "$@" ;;
+  where) shift; cmd_where "$@" ;;
+  project) shift; cmd_project "$@" ;;
+  path) shift; cmd_path "$@" ;;
+  run) shift; cmd_run "$@" ;;
+  activate) shift; cmd_activate "$@" ;;
+  cleanup) shift; cmd_cleanup "$@" ;;
+  help | -h | --help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac
