@@ -1,0 +1,21 @@
+# Fingerprints of verified false positives in history: placeholders, test fixtures and docs examples
+# A new false positive gets an inline betterleaks:allow comment instead, since rebase merges rewrite commit SHAs
+1081d37f488106b094cfa7525643759fdb9089e3:.claude/skills/verify-poetry-plugin-dotenv/features/activate.md:generic-credential-uri:28
+1081d37f488106b094cfa7525643759fdb9089e3:.claude/skills/verify-poetry-plugin-dotenv/features/default_load.md:generic-credential-uri:29
+1081d37f488106b094cfa7525643759fdb9089e3:.claude/skills/verify-poetry-plugin-dotenv/features/location.md:generic-credential-uri:30
+29601d8d76cfd0d4e6497c3b32fc596de191af95:README.md:generic-password:138
+4312a7a42100237c78ae0ded65e8fa9157e0ce85:docs/examples/.env.dev:generic-password:4
+4312a7a42100237c78ae0ded65e8fa9157e0ce85:docs/examples/.env.prod:generic-password:4
+4312a7a42100237c78ae0ded65e8fa9157e0ce85:docs/examples/.env:generic-password:4
+6194d7d3565d14ab63238d8321c90fb8295a6fc6:README.md:generic-credential-uri:172
+6194d7d3565d14ab63238d8321c90fb8295a6fc6:README.md:generic-credential-uri:180
+6194d7d3565d14ab63238d8321c90fb8295a6fc6:README.md:generic-password:171
+7c9fa05ea9c016f0480e1cfb25ae1c3075a21f79:README.md:generic-credential-uri:216
+7c9fa05ea9c016f0480e1cfb25ae1c3075a21f79:README.md:generic-credential-uri:225
+7c9fa05ea9c016f0480e1cfb25ae1c3075a21f79:README.md:generic-credential-uri:238
+7c9fa05ea9c016f0480e1cfb25ae1c3075a21f79:README.md:generic-password:171
+7c9fa05ea9c016f0480e1cfb25ae1c3075a21f79:README.md:generic-password:180
+7c9fa05ea9c016f0480e1cfb25ae1c3075a21f79:README.md:generic-password:215
+7c9fa05ea9c016f0480e1cfb25ae1c3075a21f79:README.md:generic-password:224
+7c9fa05ea9c016f0480e1cfb25ae1c3075a21f79:README.md:generic-password:237
+b2586934a89cc79451e73eb38f73d18ced160dcb:README.md:generic-password:188
