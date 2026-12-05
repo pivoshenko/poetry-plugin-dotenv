@@ -1,7 +1,7 @@
 default:
     @just --list
 
-audit: audit-package audit-workflows
+audit: audit-package audit-leaks audit-workflows
 
 # pipefail so a failed export cannot hand pip-audit an empty list and pass
 audit-package:
@@ -11,6 +11,9 @@ audit-package:
       | uvx pip-audit --requirement /dev/stdin --require-hashes --disable-pip
 
 check: lint audit test
+
+audit-leaks:
+    betterleaks git . --no-banner --redact
 
 audit-workflows:
     zizmor .
