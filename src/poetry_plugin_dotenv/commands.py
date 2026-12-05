@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 import shutil
 import typing
-import pathlib
 
 from poetry.console.commands.env_command import EnvCommand
 
@@ -31,8 +30,7 @@ class ActivateCommand(EnvCommand):
     )
 
     def handle(self) -> int:  # pragma: no cover
-        directory_option = self.option("directory")
-        working_dir = pathlib.Path(directory_option) if directory_option else pathlib.Path.cwd()
+        working_dir = loader.resolve_working_dir(self, self.io)
 
         logger = logging.Logger(self)  # type: ignore[arg-type]
         config = configurator.Config(working_dir)

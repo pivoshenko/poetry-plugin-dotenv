@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import typing
-import pathlib
 
 from cleo.events.console_events import COMMAND
 from poetry.plugins.application_plugin import ApplicationPlugin
@@ -38,8 +37,7 @@ class DotenvPlugin(ApplicationPlugin):
         if command.name in COMMANDS_EXCLUSION:
             return  # pragma: no cover
 
-        directory_option = event.io.input.option("directory")
-        working_dir = pathlib.Path(directory_option) if directory_option else pathlib.Path.cwd()
+        working_dir = loader.resolve_working_dir(command, event.io)
 
         logger = logging.Logger(event)
         config = configurator.Config(working_dir)
