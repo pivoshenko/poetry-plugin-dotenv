@@ -35,7 +35,7 @@ It also adds new `poetry` commands:
 - No external dependencies required
 - Brings back beloved `activate` command with extended functionality
 - Supports templates and variable interpolation using POSIX variable expansions
-- Supports `--directory`, which allows setting the working directory for the `poetry` command
+- Supports `--directory` and `--project`, so the dotenv file and configuration come from the target project even when `poetry` runs from elsewhere
 - Supports multiple configuration sources
 - Provides configuration auto-completion and validation in IDEs like Visual Studio Code or PyCharm (via [JSON Schema Store](https://www.schemastore.org/json))
 - Supports both `poetry v1.5+` and `poetry v2+`
@@ -52,7 +52,7 @@ poetry self add poetry-plugin-dotenv@latest
 
 ## Usage and Configuration
 
-By default, the plugin will load the `.env` file from the current working directory or any higher-level directories.
+By default, the plugin will load the `.env` file from the project directory (the current working directory, or the one given with `--directory` or `--project`) or any higher-level directories.
 
 #### `ignore`
 
@@ -72,7 +72,7 @@ Prevents `poetry` from loading the dotenv file.
 
 **Default**: `.env`
 
-If your dotenv file is located elsewhere or has a different name, you can set this parameter.
+If your dotenv file is located elsewhere or has a different name, you can set this parameter. Relative paths resolve against the project directory. To load several files, separate them with commas (`".env, .env.local"`); they load in order, so later files override earlier ones.
 
 ### Configuration Via TOML File
 
