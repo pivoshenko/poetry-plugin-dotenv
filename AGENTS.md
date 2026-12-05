@@ -54,13 +54,14 @@ Runtime flow, all under `src/poetry_plugin_dotenv/`:
 
 ```
 plugin.py       DotenvPlugin.activate() registers a COMMAND listener + the `activate` command
+  -> loader.resolve_working_dir   project dir from --project/--directory (Poetry 2 has already chdir'd into --directory)
   -> logging.Logger(event)        writes through cleo io at Verbosity.VERBOSE
-  -> configurator.Config(cwd)     resolves ignore/location from all config sources
+  -> configurator.Config(dir)     resolves ignore/location from all config sources
   -> loader.load(...)             picks the filepaths, then calls dotenv.core.load per file
        -> dotenv/                 vendored parser + interpolation
 ```
 
-- `configurator.Config.__init__` walks `CONFIG_SOURCES` **in order, each updating over the last**, so precedence is: `[tool.poetry.plugins.dotenv]` < `[tool.dotenv]` < `POETRY_PLUGIN_DOTENV_*` env vars. Values arrive as strings (Poetry's TOML parser and `os.environ` both give strings), so `_as_bool` maps `y/yes/t/on/1/true` and their negatives, and `_as_paths` splits on commas - `location` therefore accepts a comma-separated list of dotenv files, which the README does not mention
+- `configurator.Config.__init__` walks `CONFIG_SOURCES` **in order, each updating over the last**, so precedence is: `[tool.poetry.plugins.dotenv]` < `[tool.dotenv]` < `POETRY_PLUGIN_DOTENV_*` env vars. Values arrive as strings (Poetry's TOML parser and `os.environ` both give strings), so `_as_bool` maps `y/yes/t/on/1/true` and their negatives, and `_as_paths` splits on commas - `location` therefore accepts a comma-separated list of dotenv files
 - `commands.ActivateCommand` `os.execvp`s a shell, so **the function never returns**; the trailing `return 0` is unreachable and every path is `# pragma: no cover`
 
 ## Conventions
