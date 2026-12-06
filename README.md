@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://github.com/pivoshenko/poetry-plugin-dotenv">
-    <img alt="poetry-plugin-dotenv - Poetry plugin that loads environment variables from a dotenv file before commands run" src="https://raw.githubusercontent.com/pivoshenko/poetry-plugin-dotenv/main/assets/preview_social_dark.png" width="800" />
+    <img alt="poetry-plugin-dotenv - Poetry plugin that loads environment variables from a dotenv file before commands run" src="https://raw.githubusercontent.com/pivoshenko/poetry-plugin-dotenv/main/assets/preview_social_dark.png" width="640" />
   </a>
 </p>
 
