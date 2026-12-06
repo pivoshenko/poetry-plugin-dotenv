@@ -5,7 +5,7 @@ description: Drive poetry-plugin-dotenv end to end inside a real, isolated host 
 
 # Verify poetry-plugin-dotenv
 
-The plugin has no app of its own. Its surface is the `poetry` CLI once the plugin is installed into Poetry: every `poetry` command loads a dotenv file into the environment first, and `poetry activate` replaces the process with a shell inside the project venv. Verification means running a real host Poetry that has this checkout installed, in a throwaway project, and observing what the child process or shell actually sees.
+The plugin has no app of its own. Users reach it only through the `poetry` CLI once the plugin is installed into Poetry: every `poetry` command loads a dotenv file into the environment first, and `poetry activate` replaces the process with a shell inside the project venv. Verification means running a real host Poetry that has this checkout installed, in a throwaway project, and observing what the child process or shell actually sees.
 
 Everything goes through one helper, `vpd`. Bash state does not persist between calls, so start every Bash call from the repo root with:
 

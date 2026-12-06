@@ -8,10 +8,10 @@ It is a plugin, not an app - there is nothing to run locally except the test sui
 
 - **Zero runtime dependencies besides `poetry` itself.** `tomlkit` and `cleo` come transitively from Poetry. This is a headline feature of the project; do not add a runtime dependency without a very good reason
 - **`just lint` rewrites files** despite its name - `[tool.ruff]` sets `fix = true` and `unsafe-fixes = true`. It is not a read-only check
-- the lint tools run through `poetry run` from the project environment, so `poetry install` is needed before `just lint` and `just test`; the latter also needs it because `poetry_plugin_dotenv.__init__` reads its own version through `importlib.metadata` and fails on import if the package is not installed
+- The lint tools run through `poetry run` from the project environment, so `poetry install` is needed before `just lint` and `just test`; the latter also needs it because `poetry_plugin_dotenv.__init__` reads its own version through `importlib.metadata` and fails on import if the package is not installed
 - **Never hand-edit the version** in `pyproject.toml` or `CHANGELOG.md` - the `Release` workflow resolves and writes both with `git-cliff`
 - `src/poetry_plugin_dotenv/dotenv/` is a **fork of `python-dotenv`**, vendored to avoid a runtime dependency. Keep its structure recognisable against upstream so fixes can be ported, and do not restructure it opportunistically
-- type checking is `ty` (Astral), **not mypy**
+- Type checking is `ty` (Astral), **not mypy**
 - `README.md` is the user-facing source of truth for configuration options - update it whenever `ignore`/`location` behaviour changes. The configuration schema is published to the [JSON Schema Store](https://www.schemastore.org/json), so a schema change needs a PR there too
 - CI tests on Python 3.11 through 3.14 (one matrix leg each) but runs a single Poetry version, so the `poetry v1.5+` floor is only checked by review
 
@@ -31,8 +31,8 @@ Repo-specific quirks that will bite you:
 
 - `pyproject.toml` sets `--basetemp=tests/fixtures`, so pytest's `tmp_path` lives **inside the repo**, not in `/tmp`. `tests/fixtures` is gitignored; it accumulates junk and is safe to delete
 - `conftest.create_dotenv_file` writes to `tmp_path / ".." / ".." / ".."` - that resolves to the **repository root**. Plugin-level tests really do create `.env` / `.env.dev` at the root and delete them afterwards. A crashed test can leave one behind, which then silently affects the next run
-- config-source tests use `@mock.patch.dict(os.environ, {...}, clear=True)` and `@mock.patch("tomlkit.load", return_value=...)` rather than fixture files - follow that pattern for new config cases
-- loading mutates the real `os.environ` for the whole session; assert on the specific key you set, never on environment emptiness
+- Config-source tests use `@mock.patch.dict(os.environ, {...}, clear=True)` and `@mock.patch("tomlkit.load", return_value=...)` rather than fixture files - follow that pattern for new config cases
+- Loading mutates the real `os.environ` for the whole session; assert on the specific key you set, never on environment emptiness
 
 ## Smoke-Testing a Change by Hand
 
@@ -68,9 +68,9 @@ plugin.py       DotenvPlugin.activate() registers a COMMAND listener + the `acti
 
 ## Conventions
 
-- new files start with `from __future__ import annotations`; typing-only imports go under `if typing.TYPE_CHECKING:  # pragma: no cover`
-- isort is configured for one import per line, shortest-first within a block - match the existing `import typing` / `import pathlib` ordering rather than alphabetising
-- numpydoc-flavoured docstrings on public classes and modules; plain functions need none
-- per-file ignores live in `[tool.ruff.lint.per-file-ignores]` - add there rather than scattering `# noqa`
-- the package ships `py.typed`; keep annotations complete
+- New files start with `from __future__ import annotations`; typing-only imports go under `if typing.TYPE_CHECKING:  # pragma: no cover`
+- Isort is configured for one import per line, shortest-first within a block - match the existing `import typing` / `import pathlib` ordering rather than alphabetising
+- Numpydoc-flavoured docstrings on public classes and modules; plain functions need none
+- Per-file ignores live in `[tool.ruff.lint.per-file-ignores]` - add there rather than scattering `# noqa`
+- The package ships `py.typed`; keep annotations complete
 - Conventional Commits, branches named `<type>/<kebab-description>` - see `CONTRIBUTING.md`
