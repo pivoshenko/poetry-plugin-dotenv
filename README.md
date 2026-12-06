@@ -1,7 +1,8 @@
-<h1 align="left">
-  <img src="https://raw.githubusercontent.com/pivoshenko/poetry-plugin-dotenv/main/assets/logo.svg" alt="" height="40" align="left" style="vertical-align: middle; margin-right: 12px;">
-  poetry-plugin-dotenv
-</h1>
+<p align="center">
+  <a href="https://github.com/pivoshenko/poetry-plugin-dotenv">
+    <img alt="poetry-plugin-dotenv - Poetry plugin that loads environment variables from a dotenv file before commands run" src="https://raw.githubusercontent.com/pivoshenko/poetry-plugin-dotenv/main/assets/preview_social_dark.png" width="800" />
+  </a>
+</p>
 
 <p align="left">
   <a href="https://pypi.org/project/poetry-plugin-dotenv">
