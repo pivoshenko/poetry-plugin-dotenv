@@ -5,7 +5,7 @@ requires = ["poetry-core>=1.0.0,<3.0.0"]
 [tool.poetry]
 name = "poetry-plugin-dotenv"
 version = "4.0.1"
-description = "poetry-plugin-dotenv - is the plugin that automatically loads environment variables from a dotenv file into the environment before poetry commands are run."
+description = "Poetry plugin that loads environment variables from a dotenv file before any poetry command runs."
 license = "MIT"
 authors = ["Volodymyr Pivoshenko <contact@pivoshenko.dev>"]
 maintainers = ["Volodymyr Pivoshenko <contact@pivoshenko.dev>"]
