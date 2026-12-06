@@ -4,7 +4,7 @@
   </a>
 </p>
 
-<p align="left">
+<p align="center">
   <a href="https://pypi.org/project/poetry-plugin-dotenv">
     <img alt="Python" src="https://img.shields.io/pypi/pyversions/poetry-plugin-dotenv?style=flat-square&logo=python&logoColor=white&color=4856CD&label=Python">
   </a>
