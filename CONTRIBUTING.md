@@ -14,7 +14,7 @@
 
 Thank you for taking the time to contribute.
 
-These guidelines are intended to make contributions consistent and easy to review across repositories. They are guidance, not hard instructions, and maintainers may adapt them when needed.
+These guidelines keep contributions consistent and easy to review across repositories. Maintainers may adapt them when needed.
 
 ## Reporting Bugs
 
@@ -59,7 +59,7 @@ Concrete examples, API sketches, UI mockups, or references are helpful when rele
 
 ### Local Development
 
-This repo develops on Python 3.14 (it supports 3.11 and newer), [Poetry](https://python-poetry.org) for dependency management, and `just`.
+Development runs on Python 3.14, and the package supports 3.11 and newer. [Poetry](https://python-poetry.org) manages dependencies.
 
 This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
@@ -114,7 +114,7 @@ docs/update-sync-flow-diagram
 refactor/mcps-schema-alignment
 ```
 
-A branch covering multiple unrelated changes should be split. One concern per branch makes review and bisect much easier.
+A branch covering multiple unrelated changes should be split. One concern per branch makes review and bisect easier.
 
 ### Commits
 

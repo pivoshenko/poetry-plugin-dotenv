@@ -41,6 +41,5 @@ Preconditions:
 
 - Relative paths resolve against the project directory (or `-C` target), not against where `pyproject.toml` was found by walking up
 - A missing file is not an error exit: Poetry still runs the command with exit `0`. Assert on the message and the `null`, not on the exit code
-- The comma-list form is real behavior that `README.md` does not document
 - Under Poetry 2 the legacy section still works but `poetry check` warns about `[tool.poetry.*]` fields in the example config; that warning is unrelated to the plugin
 - TOML values must be strings; the option names are lowercase in TOML and uppercase after `POETRY_PLUGIN_DOTENV_` in the environment

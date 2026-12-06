@@ -31,9 +31,9 @@ It also adds new `poetry` commands:
 
 ### Features
 
-- Fully type-safe
-- No external dependencies required
-- Brings back beloved `activate` command with extended functionality
+- Fully typed, ships `py.typed`
+- No runtime dependencies besides `poetry` itself
+- Brings back the `activate` command, which also loads the dotenv file
 - Supports templates and variable interpolation using POSIX variable expansions
 - Supports `--directory` and `--project`, so the dotenv file and configuration come from the target project even when `poetry` runs from elsewhere
 - Supports multiple configuration sources
@@ -45,14 +45,15 @@ It also adds new `poetry` commands:
 ```bash
 poetry self add poetry-plugin-dotenv@latest
 ```
+
 > [!TIP]
 > New releases support only Python 3.11+.
-> If you want to use `poetry-plugin-dotenv` with Python 3.8, please install version `2.4.0` using
+> For Python 3.8, install version `2.4.0` with
 > `poetry self add poetry-plugin-dotenv@2.4.0`
 
 ## Usage and Configuration
 
-By default, the plugin will load the `.env` file from the project directory (the current working directory, or the one given with `--directory` or `--project`) or any higher-level directories.
+By default, the plugin loads the `.env` file from the project directory (the current working directory, or the one given with `--directory` or `--project`) or any higher-level directories.
 
 #### `ignore`
 
@@ -72,7 +73,7 @@ Prevents `poetry` from loading the dotenv file.
 
 **Default**: `.env`
 
-If your dotenv file is located elsewhere or has a different name, you can set this parameter. Relative paths resolve against the project directory. To load several files, separate them with commas (`".env, .env.local"`); they load in order, so later files override earlier ones.
+Path to the dotenv file, for a file with a different name or in another directory. Relative paths resolve against the project directory. To load several files, separate them with commas (`".env, .env.local"`); they load in order, so later files override earlier ones.
 
 ### Configuration Via TOML File
 
@@ -92,10 +93,10 @@ location = ".env.dev"
 ```
 
 > [!WARNING]
-> In upcoming poetry releases, the `[tool.poetry.plugins]` section will be deprecated. Please migrate to `[tool.dotenv]`.
+> In upcoming poetry releases, the `[tool.poetry.plugins]` section will be deprecated. Migrate to `[tool.dotenv]`.
 
 > [!IMPORTANT]
-> Due to `poetry`'s default parser, all options in the plugin sections must be specified as strings.
+> Because of `poetry`'s default parser, set every option in the plugin sections as a string.
 
 The configuration schema is part of the [JSON Schema Store](https://www.schemastore.org/json), so IDEs like Visual Studio Code and PyCharm offer auto-completion and validation for it.
 
@@ -105,13 +106,13 @@ The configuration schema is part of the [JSON Schema Store](https://www.schemast
 
 ### Configuration Via Environment Variables
 
-`poetry-plugin-dotenv` supports the following configuration options via environment variables:
+`poetry-plugin-dotenv` reads these environment variables:
 
 - `POETRY_PLUGIN_DOTENV_LOCATION`
 - `POETRY_PLUGIN_DOTENV_IGNORE`
 
 > [!IMPORTANT]
-> As environment variables are always strings, options should always be set as strings.
+> Environment variables are always strings, so use the same string values as in `pyproject.toml`.
 
 ### Lookup Hierarchy
 
