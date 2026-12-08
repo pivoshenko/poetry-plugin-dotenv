@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [4.0.2] - 2026-12-07
+## [4.0.2] - 2026-12-08
 
 ### Bug fixes
 
@@ -39,6 +39,10 @@ All notable changes to this project will be documented in this file.
 - Drop rust section from editorconfig
 - **claude**: Add verify-poetry-plugin-dotenv skill
 - Align gitignore with github/gitignore templates
+
+### Release
+
+- V4.0.2
 
 ## [4.0.1] - 2026-11-28
 
