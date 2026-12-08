@@ -2,6 +2,44 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.2] - 2026-12-07
+
+### Bug fixes
+
+- **loader**: Load dotenv from the poetry project directory
+
+### Build
+
+- Reword the package description
+- **just**: Trim the justfile to the base recipe set
+- **just**: Scan git history for leaks with betterleaks
+- **deps**: Refresh lockfile
+
+### CI/CD
+
+- Add betterleaks secret scan job
+- **release**: Align gh release create flags
+
+### Design
+
+- **assets**: Add the social preview card
+
+### Documentation
+
+- **readme**: Center the badges under the social preview card
+- **readme**: Shrink the social preview card
+- Tighten prose and fix stale lines in docs
+- Document the audit-leaks recipe
+- **examples**: Print the loaded variables
+- Describe project directory and multi-file location
+
+### Miscellaneous
+
+- Match editorconfig blocks to the languages in the repo
+- Drop rust section from editorconfig
+- **claude**: Add verify-poetry-plugin-dotenv skill
+- Align gitignore with github/gitignore templates
+
 ## [4.0.1] - 2026-11-28
 
 ### Build
@@ -17,6 +55,10 @@ All notable changes to this project will be documented in this file.
 ### Documentation
 
 - Update ci and just recipe descriptions
+
+### Release
+
+- V4.0.1
 
 ## [4.0.0] - 2026-11-20
 
