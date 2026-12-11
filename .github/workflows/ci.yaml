@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   ci-package:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -34,7 +34,7 @@ jobs:
         uses: snok/install-poetry@v1
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.1.0
+        uses: astral-sh/setup-uv@v10.4.2
 
       - name: Install dependencies
         run: just install-package
@@ -46,7 +46,7 @@ jobs:
         run: just audit-package
 
   test-package:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     strategy:
       fail-fast: false
       matrix:
@@ -78,7 +78,7 @@ jobs:
         run: just test-package
 
   ci-leaks:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
     steps:
@@ -106,7 +106,7 @@ jobs:
         run: just audit-leaks
 
   ci-workflows:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
     steps:
