@@ -8,21 +8,12 @@
 </p>
 
 <p align="center">
-  <a href="https://pypi.org/project/poetry-plugin-dotenv">
-    <img alt="Python" src="https://img.shields.io/pypi/pyversions/poetry-plugin-dotenv?style=flat-square&logo=python&logoColor=white&color=4856CD&label=Python">
-  </a>
-  <a href="https://pypi.org/project/poetry-plugin-dotenv">
-    <img alt="PyPI" src="https://img.shields.io/pypi/v/poetry-plugin-dotenv?style=flat-square&logo=pypi&logoColor=white&color=4856CD&label=PyPI">
-  </a>
-  <a href="https://github.com/pivoshenko/poetry-plugin-dotenv/actions/workflows/ci.yaml">
-    <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/pivoshenko/poetry-plugin-dotenv/ci.yaml?label=CI&style=flat-square&logo=githubactions&logoColor=white&color=0A6847">
-  </a>
-  <a href="https://docs.astral.sh/ruff">
-    <img alt="Ruff" src="https://img.shields.io/badge/Style-ruff-black.svg?style=flat-square&logo=ruff&logoColor=white&color=D7FF64">
-  </a>
-  <a href="https://stand-with-ukraine.pp.ua">
-    <img alt="StandWithUkraine" src="https://img.shields.io/badge/Support-Ukraine-FFC93C?style=flat-square&labelColor=07689F">
-  </a>
+  <a href="https://github.com/pivoshenko/poetry-plugin-dotenv/actions/workflows/ci.yaml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/pivoshenko/poetry-plugin-dotenv/ci.yaml?style=flat-square&logo=github&logoColor=white&label=CI&color=0a6847"></a>
+  <a href="https://pypi.org/project/poetry-plugin-dotenv"><img alt="PyPI" src="https://img.shields.io/pypi/v/poetry-plugin-dotenv?style=flat-square&logo=pypi&logoColor=white&color=4856cd&label=PyPI"></a>
+  <a href="https://pypi.org/project/poetry-plugin-dotenv"><img alt="Python" src="https://img.shields.io/pypi/pyversions/poetry-plugin-dotenv?style=flat-square&logo=python&logoColor=white&color=f74c00&label=Python"></a>
+  <a href="https://docs.astral.sh/ruff"><img alt="Ruff" src="https://img.shields.io/badge/Style-Ruff-d7ff64?style=flat-square&logo=ruff&logoColor=black"></a>
+  <a href="https://github.com/pivoshenko/poetry-plugin-dotenv/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT-0a6847?style=flat-square&logo=opensourceinitiative&logoColor=white"></a>
+  <a href="https://stand-with-ukraine.pp.ua"><img alt="Stand with Ukraine" src="https://img.shields.io/badge/Stand_With-Ukraine-ffd700?style=flat-square&labelColor=0057b7"></a>
 </p>
 
 ## Overview
