@@ -59,7 +59,7 @@ Concrete examples, API sketches, UI mockups, or references are helpful when rele
 
 ### Local Development
 
-Development runs on Python 3.14, and the package supports 3.11 and newer. [Poetry](https://python-poetry.org) manages dependencies.
+Development runs on Python 3.15, and the package supports 3.11 and newer. [Poetry](https://python-poetry.org) manages dependencies.
 
 This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
@@ -95,7 +95,7 @@ Workflows live in `.github/workflows`:
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| CI | Push to `main`, pull requests, `workflow_dispatch` | Four jobs on `ubuntu-26.04-arm`: `ci-package` sets up just, Python 3.14, Poetry and uv, then installs the project, lints it and runs `just audit-package`; `test-package` is a matrix over Python 3.11, 3.12, 3.13 and 3.14 that sets up just, that Python and Poetry, selects it with `poetry env use`, installs the project and runs the test suite; `ci-leaks` checks out the full history, installs just and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`; `ci-workflows` audits the workflows with zizmor. The first two go through the `*-package` recipes |
+| CI | Push to `main`, pull requests, `workflow_dispatch` | Four jobs on `ubuntu-26.04-arm`: `ci-package` sets up just, Python 3.15, Poetry and uv, then installs the project, lints it and runs `just audit-package`; `test-package` is a matrix over Python 3.11, 3.12, 3.13 and 3.15 that sets up just, that Python and Poetry, selects it with `poetry env use`, installs the project and runs the test suite; `ci-leaks` checks out the full history, installs just and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`; `ci-workflows` audits the workflows with zizmor. The first two go through the `*-package` recipes |
 | Release | `workflow_dispatch` (optional `version` input) | Three chained jobs, all on `ubuntu-26.04-arm`: `tag` resolves the next version from the `version` input (must be `MAJOR.MINOR.PATCH`) or from the commit history via git-cliff, bumps the version in `pyproject.toml`, regenerates `CHANGELOG.md`, then commits and pushes `main` with the new tag and uploads the release notes as the `notes` artifact; `release` (needs `tag`) publishes the GitHub Release with those notes as its body; `publish-pypi` (needs `tag` and `release`) builds the package and uploads it to PyPI with OIDC trusted publishing |
 
 CI must be green before a pull request is merged.
