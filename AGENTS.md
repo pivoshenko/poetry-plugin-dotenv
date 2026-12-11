@@ -13,13 +13,13 @@ It is a plugin, not an app - there is nothing to run locally except the test sui
 - `src/poetry_plugin_dotenv/dotenv/` is a **fork of `python-dotenv`**, vendored to avoid a runtime dependency. Keep its structure recognisable against upstream so fixes can be ported, and do not restructure it opportunistically
 - Type checking is `ty` (Astral), **not mypy**
 - `README.md` is the user-facing source of truth for configuration options - update it whenever `ignore`/`location` behaviour changes. The configuration schema is published to the [JSON Schema Store](https://www.schemastore.org/json), so a schema change needs a PR there too
-- CI tests on Python 3.11 through 3.14 (one matrix leg each) but runs a single Poetry version, so the `poetry v1.5+` floor is only checked by review
+- CI tests on Python 3.11 through 3.15 (one matrix leg each) but runs a single Poetry version, so the `poetry v1.5+` floor is only checked by review
 
 `just check` (lint, audit, then test) before opening a PR. Recipe table in `CONTRIBUTING.md`, or `just --list`.
 
 ## Version Targets
 
-These agree: the manifest declares a 3.11 floor, and `[tool.ty.environment]` and `[tool.ruff] target-version` both target 3.11. `.python-version` and `CONTRIBUTING.md` run 3.14, CI lints and audits on 3.14 and runs the tests on 3.11 through 3.14, and the classifiers list 3.11 through 3.14.
+These agree: the manifest declares a 3.11 floor, and `[tool.ty.environment]` and `[tool.ruff] target-version` both target 3.11. `.python-version` and `CONTRIBUTING.md` run 3.15, CI lints and audits on 3.15 and runs the tests on 3.11 through 3.15, and the classifiers list 3.11 through 3.15.
 
 So code is written and checked against 3.11 syntax. **Do not use 3.12+ syntax** - `target-version = "py311"` keeps ruff's autofix from introducing it - and keep the Poetry-facing code working on both `poetry v1.5+` and `poetry v2+` - that dual support is an advertised feature.
 
