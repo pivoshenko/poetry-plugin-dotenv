@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version override (leave empty to auto-detect from commits)"
+        description: "Version to release as MAJOR.MINOR.PATCH. Leave it empty and git-cliff reads it from the commits"
         required: false
 
 permissions: {}
