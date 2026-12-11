@@ -1,0 +1,50 @@
+<!--
+  Light-theme twin of preview_readme_dark.svg, shown by the README <picture> on a light
+  GitHub theme. Same geometry, only colors change, each darkened within its hue:
+  text   #e7e5e4 -> #1c1917
+  muted  #a8a29e -> #57534e
+  dim    #78716c -> #6b645f
+  cyan   #49a4bf -> #1d6f89
+  blue   #8da1c7 -> #4a6191
+  teal   #7fb7bd -> #3b7f86
+  orange #d99a6a -> #9a5520
+  green  #8aaf86 -> #3d6b39
+  panel  #181818 -> #f6f8fa
+  term   #0d0d0d -> #eaeef2
+  stroke #2a2a2a -> #d0d7de
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" font-family="'JetBrainsMono Nerd Font Mono','JetBrainsMono NFM',ui-monospace,Menlo,monospace">
+  <g transform="translate(0,30)">
+
+  <g font-size="124" font-weight="700" xml:space="preserve">
+    <text x="60" y="190" fill="#1c1917">poetry-</text>
+    <text x="60" y="326" fill="#57534e">plugin-</text>
+    <text x="60" y="462" fill="#1c1917">dot<tspan fill="#1d6f89">env</tspan></text>
+  </g>
+
+  <rect x="636" y="60" width="584" height="248" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="2"/>
+  <line x1="636" y1="116" x2="1220" y2="116" stroke="#d0d7de" stroke-width="2"/>
+  <g transform="translate(662,70) scale(0.0397)">
+    <path d="M171.923 907C341.916 871.114 498.001 782.96 620.464 653.672L0 0V725.875L171.923 907Z" fill="#4a6191"/>
+    <path d="M0 725.875C380.528 725.875 689 400.894 689 0H0V725.875Z" fill="#1d6f89"/>
+    <path d="M556.406 891.043C572.564 902.787 592.397 908.35 612.306 906.722C632.215 905.094 650.881 896.382 664.916 882.168L605.5 823.5L556.406 891.043Z" fill="#4a6191"/>
+    <path d="M546.457 764.457C537.862 773.051 531.248 783.418 527.075 794.833C522.902 806.249 521.272 818.438 522.298 830.548C523.324 842.659 526.981 854.4 533.015 864.951C539.049 875.502 547.313 884.608 557.23 891.634L605.5 823.5L546.457 764.457Z" fill="#1d6f89"/>
+    <path d="M664.543 882.543C672.297 874.79 678.448 865.585 682.644 855.454C686.84 845.323 689 834.465 689 823.5C689 812.535 686.84 801.677 682.644 791.546C678.448 781.415 672.297 772.21 664.543 764.457C656.79 756.703 647.585 750.552 637.454 746.356C627.323 742.16 616.465 740 605.5 740C594.535 740 583.677 742.16 573.546 746.356C563.415 750.552 554.21 756.703 546.457 764.457L605.5 823.5L664.543 882.543Z" fill="#3b7f86"/>
+  </g>
+  <text x="712" y="98" font-size="28" fill="#1c1917">.env</text>
+  <text x="1196" y="98" font-size="28" fill="#6b645f" text-anchor="end">3 vars</text>
+
+  <g font-size="30" xml:space="preserve">
+    <text x="664" y="168"><tspan fill="#1d6f89">HOST</tspan><tspan fill="#6b645f">=</tspan><tspan fill="#1c1917">localhost</tspan></text>
+    <text x="664" y="218"><tspan fill="#1d6f89">ROLE</tspan><tspan fill="#6b645f">=</tspan><tspan fill="#1c1917">svc_team</tspan></text>
+    <text x="664" y="268"><tspan fill="#1d6f89">DSN</tspan><tspan fill="#6b645f">=</tspan><tspan fill="#1c1917">pg://</tspan><tspan fill="#9a5520">${ROLE}</tspan><tspan fill="#1c1917">@</tspan><tspan fill="#9a5520">${HOST}</tspan></text>
+  </g>
+
+  <rect x="636" y="332" width="584" height="188" rx="12" fill="#eaeef2" stroke="#d0d7de" stroke-width="2"/>
+  <g font-size="30" xml:space="preserve">
+    <text x="664" y="384"><tspan fill="#1d6f89">$</tspan> <tspan fill="#1c1917" font-weight="700">poetry</tspan><tspan fill="#57534e"> run -v python app.py</tspan></text>
+    <text x="664" y="432"><tspan fill="#3d6b39">●</tspan><tspan fill="#6b645f"> loading </tspan><tspan fill="#3d6b39">.env</tspan></text>
+    <text x="664" y="480"><tspan fill="#1d6f89">DSN</tspan><tspan fill="#6b645f">=</tspan><tspan fill="#1c1917">pg://</tspan><tspan fill="#9a5520">svc_team</tspan><tspan fill="#1c1917">@</tspan><tspan fill="#9a5520">localhost</tspan></text>
+  </g>
+  </g>
+</svg>
