@@ -7,14 +7,13 @@
     - [How to Submit an Enhancement](#how-to-submit-an-enhancement)
   - [Code Contributions](#code-contributions)
     - [Local Development](#local-development)
-    - [CI/CD](#cicd)
     - [Branches](#branches)
     - [Commits](#commits)
     - [Pull Requests](#pull-requests)
 
 Thank you for taking the time to contribute.
 
-These guidelines keep contributions consistent and easy to review across repositories. Maintainers may adapt them when needed.
+These guidelines are intended to make contributions consistent and easy to review across repositories. They are guidance, not hard instructions, and maintainers may adapt them when needed.
 
 ## Reporting Bugs
 
@@ -35,8 +34,7 @@ Open a bug report and provide the following:
 - Relevant environment details (for example OS, runtime, browser, framework versions)
 - Logs, stack traces, screenshots, or recordings when useful
 
-If the issue is intermittent, describe how often it happens and known triggers.
-If the issue appeared after a change, mention the last known working version or commit if available.
+If the issue is intermittent, describe how often it happens and known triggers. If the issue appeared after a change, mention the last known working version or commit if available.
 
 ## Suggesting Enhancements
 
@@ -59,7 +57,7 @@ Concrete examples, API sketches, UI mockups, or references are helpful when rele
 
 ### Local Development
 
-Development runs on Python 3.15, and the package supports 3.11 and newer. [Poetry](https://python-poetry.org) manages dependencies.
+This project needs Python 3.15 for development (the package supports 3.11 and newer), [Poetry](https://github.com/python-poetry/poetry) to manage dependencies, [uv](https://docs.astral.sh/uv) for the `uvx` calls in `just audit-package`, [betterleaks](https://github.com/betterleaks/betterleaks) and [zizmor](https://github.com/zizmorcore/zizmor).
 
 This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
@@ -68,15 +66,15 @@ This project uses [`just`](https://github.com/casey/just) as its task runner. Ru
 | `just install` | Runs `install-package` |
 | `just install-package` | Installs the project with every dependency group and extra |
 | `just format` | Runs `format-package` |
-| `just format-package` | Applies Ruff autofixes, including its pyupgrade rules, and formatting in place |
+| `just format-package` | Applies [Ruff](https://docs.astral.sh/ruff) autofixes, including its pyupgrade rules, and formatting in place |
 | `just lint` | Runs `lint-package` |
-| `just lint-package` | Lints the project with Ruff and type-checks it with ty |
+| `just lint-package` | Lints the project with Ruff and type-checks it with [ty](https://docs.astral.sh/ty) |
 | `just audit` | Runs `audit-package`, `audit-leaks` and `audit-workflows` |
-| `just audit-package` | Checks the locked dependencies for known vulnerabilities: exports `poetry.lock` with poetry-plugin-export and audits it with pip-audit, both through `uvx` |
+| `just audit-package` | Checks the locked dependencies for known vulnerabilities: exports `poetry.lock` with [poetry-plugin-export](https://github.com/python-poetry/poetry-plugin-export) and audits it with [pip-audit](https://github.com/pypa/pip-audit), both through `uvx` |
 | `just audit-leaks` | Scans the git history for leaked secrets with betterleaks; known false positives are listed in `.betterleaksignore`, new ones take an inline `betterleaks:allow` comment |
 | `just audit-workflows` | Audits the GitHub Actions workflows for security issues with zizmor |
 | `just test` | Runs `test-package` |
-| `just test-package` | Runs the test suite with pytest |
+| `just test-package` | Runs the test suite with [pytest](https://github.com/pytest-dev/pytest) |
 | `just check` | Runs `lint`, `audit` then `test` in sequence |
 | `just refresh` | Runs `install`, `update`, `format`, then `check` |
 | `just update` | Runs `update-package` |
@@ -89,32 +87,22 @@ This project uses [`just`](https://github.com/casey/just) as its task runner. Ru
 > [!IMPORTANT]
 > Behavioral code changes should include or update tests.
 
-### CI/CD
-
-Workflows live in `.github/workflows`:
-
-| Workflow | Trigger | What it does |
-| --- | --- | --- |
-| CI | Push to `main`, pull requests, `workflow_dispatch` | Four jobs on `ubuntu-26.04-arm`: `ci-package` sets up just, Python 3.15, Poetry and uv, then installs the project, lints it and runs `just audit-package`; `test-package` is a matrix over Python 3.11, 3.12, 3.13 and 3.15 that sets up just, that Python and Poetry, selects it with `poetry env use`, installs the project and runs the test suite; `ci-leaks` checks out the full history, installs just and the pinned betterleaks release, verifies its SHA-256 and runs `just audit-leaks`; `ci-workflows` audits the workflows with zizmor. The first two go through the `*-package` recipes |
-| Release | `workflow_dispatch` (optional `version` input) | Three chained jobs, all on `ubuntu-26.04-arm`: `tag` resolves the next version from the `version` input (must be `MAJOR.MINOR.PATCH`) or from the commit history via git-cliff, bumps the version in `pyproject.toml`, regenerates `CHANGELOG.md`, then commits and pushes `main` with the new tag and uploads the release notes as the `notes` artifact; `release` (needs `tag`) publishes the GitHub Release with those notes as its body; `publish-pypi` (needs `tag` and `release`) builds the package and uploads it to PyPI with OIDC trusted publishing |
-
-CI must be green before a pull request is merged.
+What CI runs, and how a release ships, are in [`docs/deployment/ci_cd.md`](docs/deployment/ci_cd.md).
 
 ### Branches
 
-Branch names follow the pattern `<type>/<short-description>` using the same type prefixes as commits.
-The description should be lowercase kebab-case, brief, and specific enough to identify the change at a glance.
+Branch names follow the pattern `<type>/<short-description>` using the same type prefixes as commits. The description should be lowercase kebab-case, brief, and specific enough to identify the change at a glance.
 
 Examples:
 
 ```
-feat/github-token-refresh
-fix/private-repo-archive-auth
-docs/update-sync-flow-diagram
-refactor/mcps-schema-alignment
+feat/dotenv-multiline-values
+fix/activate-shell-detection
+docs/document-location-option
+refactor/configurator-sources
 ```
 
-A branch covering multiple unrelated changes should be split. One concern per branch makes review and bisect easier.
+A branch covering multiple unrelated changes should be split. One concern per branch makes review and bisect much easier.
 
 ### Commits
 
@@ -131,7 +119,7 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 ```
 
 - **type** - one of the prefixes from the table below
-- **scope** - the module, command, or area being changed (e.g. `sync`, `mcps`, `github`, `landing`, `config`); omit when the change is truly cross-cutting
+- **scope** - the module, command, or area being changed (e.g. `dotenv`, `plugin`, `config`, `workflows`, `readme`); omit when the change is truly cross-cutting
 - **subject** - imperative mood, lowercase, no trailing period, 72 characters or fewer
 - **body** - optional; use it to explain *why*, not *what*; wrap at 72 characters
 
@@ -146,19 +134,20 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 | `test`     | Adding, updating, or fixing tests without changing production code                                      |
 | `chore`    | Maintenance tasks that don't affect source code or tests (dependency bumps, config tweaks, .gitignore)  |
 | `ci`       | Changes to CI/CD configuration and scripts (GitHub Actions, workflows, pipelines)                       |
-| `build`    | Changes to the build system or external dependencies (Cargo.toml, build scripts, Makefile)              |
+| `build`    | Changes to the build system or external dependencies (manifests, build scripts, justfile)               |
 | `perf`     | A code change that improves performance without altering functionality                                  |
 | `style`    | Formatting-only changes (whitespace, semicolons, linting) with no logic changes                         |
 | `design`   | Changes to visual or UI design assets and layout                                                        |
 | `revert`   | Reverts a previous commit (reference the reverted commit hash in the body)                              |
+| `release`  | The version and changelog commit the Release workflow creates; never written by hand                    |
 
 **Examples**
 
 ```
-feat(sync): support skills source sub-directory selection
-fix(github): url-encode git refs in API tarball endpoint
-refactor(mcps): align mcps[] schema with skills[]
-docs(config): document browser URL auto-rewriting for --config
+feat(plugin): load every dotenv file listed in location
+fix(config): accept uppercase boolean values
+refactor(dotenv): align the parser with upstream python-dotenv
+docs(readme): document the ignore option
 ```
 
 ### Pull Requests
@@ -166,6 +155,7 @@ docs(config): document browser URL auto-rewriting for --config
 - Fill out the pull request template completely
 - Keep the pull request focused and scoped to one change set
 - Ensure tests and checks pass before requesting review
+- CI must be green before a pull request is merged
 - Update documentation when behavior or interfaces change
 - Respond to review feedback and keep the branch up to date with the target branch
 
