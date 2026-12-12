@@ -61,24 +61,24 @@ This project needs Python 3.15 for development (the package supports 3.11 and ne
 
 This project uses [`just`](https://github.com/casey/just) as its task runner. Run `just --list` for the full set; these are the ones you need day to day:
 
-| Command | What it does |
-| --- | --- |
-| `just install` | Runs `install-package` |
-| `just install-package` | Installs the project with every dependency group and extra |
-| `just format` | Runs `format-package` |
-| `just format-package` | Applies [Ruff](https://docs.astral.sh/ruff) autofixes, including its pyupgrade rules, and formatting in place |
-| `just lint` | Runs `lint-package` |
-| `just lint-package` | Lints the project with Ruff and type-checks it with [ty](https://docs.astral.sh/ty) |
-| `just audit` | Runs `audit-package`, `audit-leaks` and `audit-workflows` |
-| `just audit-package` | Checks the locked dependencies for known vulnerabilities: exports `poetry.lock` with [poetry-plugin-export](https://github.com/python-poetry/poetry-plugin-export) and audits it with [pip-audit](https://github.com/pypa/pip-audit), both through `uvx` |
-| `just audit-leaks` | Scans the git history for leaked secrets with betterleaks; known false positives are listed in `.betterleaksignore`, new ones take an inline `betterleaks:allow` comment |
-| `just audit-workflows` | Audits the GitHub Actions workflows for security issues with zizmor |
-| `just test` | Runs `test-package` |
-| `just test-package` | Runs the test suite with [pytest](https://github.com/pytest-dev/pytest) |
-| `just check` | Runs `lint`, `audit` then `test` in sequence |
-| `just refresh` | Runs `install`, `update`, `format`, then `check` |
-| `just update` | Runs `update-package` |
-| `just update-package` | Upgrades locked dependencies |
+| Command                | What it does                                                                                                                                                                                                                                             |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `just install`         | Runs `install-package`                                                                                                                                                                                                                                   |
+| `just install-package` | Installs the project with every dependency group and extra                                                                                                                                                                                               |
+| `just format`          | Runs `format-package`                                                                                                                                                                                                                                    |
+| `just format-package`  | Applies [Ruff](https://docs.astral.sh/ruff) autofixes, including its pyupgrade rules, and formatting in place                                                                                                                                            |
+| `just lint`            | Runs `lint-package`                                                                                                                                                                                                                                      |
+| `just lint-package`    | Lints the project with Ruff and type-checks it with [ty](https://docs.astral.sh/ty)                                                                                                                                                                      |
+| `just audit`           | Runs `audit-package`, `audit-leaks` and `audit-workflows`                                                                                                                                                                                                |
+| `just audit-package`   | Checks the locked dependencies for known vulnerabilities: exports `poetry.lock` with [poetry-plugin-export](https://github.com/python-poetry/poetry-plugin-export) and audits it with [pip-audit](https://github.com/pypa/pip-audit), both through `uvx` |
+| `just audit-leaks`     | Scans the git history for leaked secrets with betterleaks; known false positives are listed in `.betterleaksignore`, new ones take an inline `betterleaks:allow` comment                                                                                 |
+| `just audit-workflows` | Audits the GitHub Actions workflows for security issues with zizmor                                                                                                                                                                                      |
+| `just test`            | Runs `test-package`                                                                                                                                                                                                                                      |
+| `just test-package`    | Runs the test suite with [pytest](https://github.com/pytest-dev/pytest)                                                                                                                                                                                  |
+| `just check`           | Runs `lint`, `audit` then `test` in sequence                                                                                                                                                                                                             |
+| `just refresh`         | Runs `install`, `update`, `format`, then `check`                                                                                                                                                                                                         |
+| `just update`          | Runs `update-package`                                                                                                                                                                                                                                    |
+| `just update-package`  | Upgrades locked dependencies                                                                                                                                                                                                                             |
 
 1. Fork the repository and clone your fork locally
 2. Create a branch using the naming pattern described below
@@ -121,7 +121,7 @@ This project follows [Conventional Commits](https://www.conventionalcommits.org/
 - **type** - one of the prefixes from the table below
 - **scope** - the module, command, or area being changed (e.g. `dotenv`, `plugin`, `config`, `workflows`, `readme`); omit when the change is truly cross-cutting
 - **subject** - imperative mood, lowercase, no trailing period, 72 characters or fewer
-- **body** - optional; use it to explain *why*, not *what*; wrap at 72 characters
+- **body** - optional; use it to explain _why_, not _what_; wrap at 72 characters
 
 **Type prefixes**
 
