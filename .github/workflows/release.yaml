@@ -22,13 +22,15 @@ jobs:
       tag: v${{ steps.version.outputs.version }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7 # zizmor: ignore[artipacked]
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Install git-cliff
         uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4
         with:
+          version: v2.14.2
           args: --version
 
       - name: Add git-cliff to PATH
@@ -41,6 +43,8 @@ jobs:
 
       - name: Install Poetry
         uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263 # v1
+        with:
+          version: 2.5.3
 
       - name: Resolve version
         id: version
@@ -68,6 +72,7 @@ jobs:
       - name: Generate changelog
         uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4
         with:
+          version: v2.14.2
           args: --tag v${{ steps.version.outputs.version }} --output CHANGELOG.md
 
       - name: Commit and tag
@@ -81,7 +86,6 @@ jobs:
             git commit -m "release: v${VERSION}"
           fi
           git tag "v${VERSION}"
-          git push origin main --tags
 
       - name: Generate release notes
         run: git-cliff --latest --strip header --output notes.md
@@ -91,6 +95,14 @@ jobs:
         with:
           name: notes
           path: notes.md
+
+      # The write token is scoped to this step and passed per command, so it never lands in .git/config
+      - name: Push release commit and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.version.outputs.version }}
+        run: |
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin main "refs/tags/$TAG"
 
   release:
     needs: tag
@@ -116,12 +128,11 @@ jobs:
           TAG: ${{ needs.tag.outputs.tag }}
         run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
 
-  publish-pypi:
-    needs: [tag, release]
+  build:
+    needs: tag
     runs-on: ubuntu-26.04-arm
     permissions:
       contents: read
-      id-token: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -136,12 +147,37 @@ jobs:
 
       - name: Install Poetry
         uses: snok/install-poetry@a783c322200f0519c7926aa6faa857c4e23e9263 # v1
+        with:
+          version: 2.5.3
 
       - name: Build
         run: poetry build
 
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist
+
+  # Builds in its own job so Poetry never runs next to the PyPI OIDC token
+  publish-pypi:
+    environment: release
+    needs: [tag, release, build]
+    runs-on: ubuntu-26.04-arm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Download dist artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: 0.13.15
 
       - name: Publish to PyPI
         run: uv publish --trusted-publishing always
