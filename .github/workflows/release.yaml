@@ -27,7 +27,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # The action resolves github.token into its own steps, so in a contents: write job it held the push token
       - name: Install git-cliff
         env:
           GIT_CLIFF_VERSION: 2.14.2
@@ -98,7 +97,6 @@ jobs:
           name: notes
           path: notes.md
 
-      # The write token is scoped to this step and passed per command, so it never lands in .git/config
       - name: Push release commit and tag
         env:
           GH_TOKEN: ${{ github.token }}
@@ -161,7 +159,6 @@ jobs:
           name: dist
           path: dist
 
-  # Builds in its own job so Poetry never runs next to the PyPI OIDC token
   publish-pypi:
     environment: release
     needs: [tag, release, build]
