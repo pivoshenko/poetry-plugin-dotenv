@@ -42,4 +42,5 @@ Preconditions:
 - Relative paths resolve against the project directory (or `-C` target), not against where `pyproject.toml` was found by walking up
 - A missing file is not an error exit: Poetry still runs the command with exit `0`. Assert on the message and the `null`, not on the exit code
 - Under Poetry 2 the legacy section still works but `poetry check` warns about `[tool.poetry.*]` fields in the example config; that warning is unrelated to the plugin
-- TOML values must be strings; the option names are lowercase in TOML and uppercase after `POETRY_PLUGIN_DOTENV_` in the environment
+- The documented TOML form is a string, comma list included. An undocumented TOML array (`location = [".env.dev", ".env.prod"]`) also loads every file in order. The option names are lowercase in TOML and uppercase after `POETRY_PLUGIN_DOTENV_` in the environment
+- Run from a subdirectory of the project, `location` in `pyproject.toml` is silently dropped and the nearest `.env` loads instead: after `mkdir -p "$(vpd path loc)/sub"`, `vpd run loc --from "$(vpd path loc)/sub" -- run -v python ../probe.py DB__HOST` shows `.../loc/.env` and `localhost` on 2.5.3 and 1.8.5. Drive config steps from the project directory or with `-C`
