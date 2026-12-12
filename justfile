@@ -17,7 +17,6 @@ test: test-package
 
 update: update-package
 
-# pipefail so a failed export cannot hand pip-audit an empty list and pass
 audit-package:
     #!/usr/bin/env bash
     set -euo pipefail
