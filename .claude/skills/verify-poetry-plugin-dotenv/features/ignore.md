@@ -34,5 +34,6 @@ Preconditions:
 
 - `ignore` wins over `location`: `ign` names `.env.dev` and still loads nothing
 - An invalid value aborts every `poetry` command in that directory, not just `run`. Users see a traceback, not a friendly message
-- TOML booleans are not the documented form; write `"true"`, quoted
+- An unquoted TOML boolean (`ignore = true`) also switches loading off, but the documented form is the quoted string `"true"`
+- Run from a subdirectory of the project, `ignore` in `pyproject.toml` is silently dropped and the nearest `.env` loads: after `mkdir -p "$(vpd path ign)/sub"`, `vpd run ign --from "$(vpd path ign)/sub" -- run -v python ../probe.py DB__HOST` shows `Loading environment variables: .../ign/.env` and `localhost` on 2.5.3
 - Without `-v` an ignored load and a successful one look identical apart from the child's environment, so always assert on the probe JSON too

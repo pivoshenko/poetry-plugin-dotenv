@@ -257,7 +257,7 @@ cmd_project() {
   mkdir -p "$dir"
   cp "$EXAMPLES/.env" "$EXAMPLES/.env.dev" "$EXAMPLES/.env.prod" "$dir/"
   cp "$src" "$dir/pyproject.toml"
-  # Verification scaffolding: docs/examples/main.py prints nothing, so projects get a probe
+  # Verification scaffolding: docs/examples/main.py stops at the first unset variable, so projects get a probe that reports each one
   cat >"$dir/probe.py" <<'PY'
 """Print selected environment variables as JSON (vpd verification scaffolding)."""
 

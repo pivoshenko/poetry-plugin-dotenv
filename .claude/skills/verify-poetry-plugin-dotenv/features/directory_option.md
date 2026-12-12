@@ -30,6 +30,7 @@ Preconditions:
 
 ## Gotchas
 
-- Poetry 2 changes into `-C` before the plugin runs and Poetry 1 does not, and only Poetry 2 has `-P`. These steps behave differently per Poetry version by construction, so run them on every host under test: `-C` steps on 1.5.1, 1.8.5 and 2.5.2 (`vpd launch --poetry '==1.8.5' --python 3.11`), `-P` on 2.x only
+- Poetry 2 changes into `-C` before the plugin runs and Poetry 1 does not, and only Poetry 2 has `-P`. These steps behave differently per Poetry version by construction, so run them on every host under test: `-C` steps on 1.5.1, 1.8.5 (`vpd launch --poetry '==1.8.5' --python 3.11`) and the repo venv's 2.x, `-P` on 2.x only
 - Before the fix that resolves the project directory once for every command, `-P` loaded nothing, `-C` default discovery loaded nothing on 1.8.5, and relative `-C` on 2.5.2 silently loaded `.env` instead of the configured file. A regression shows up as one of those three outputs
+- On Poetry 1.x the relative `-C` step logs the path as given, `Loading environment variables: loc/.env.dev`, not an absolute one
 - Not every Poetry version changes directory for `-C`, and none does for `-P`, so a relative script path can resolve against the shell's directory. Every step passes the probe by absolute path so a failure is about the plugin, not the probe

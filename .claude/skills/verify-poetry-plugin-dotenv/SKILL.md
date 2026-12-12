@@ -52,7 +52,7 @@ vpd activate base --shell /opt/homebrew/bin/fish --tag activate-fish
 ```
 
 - Everything after `--` is Poetry's own argv. `--from DIR` changes the directory Poetry starts in (default: the project). When starting outside the project, pass scripts by absolute path: Poetry 1.x does not change directory for `-C`, and no version does for `-P`
-- `probe.py` is verification scaffolding that `vpd project` writes into each project, because `docs/examples/main.py` prints nothing. `python probe.py [NAMES...]` prints the named variables (default `DB__HOST DB__DBNAME DB__USER DB__ENGINE`) as one JSON line, with `null` for unset
+- `probe.py` is verification scaffolding that `vpd project` writes into each project, because `docs/examples/main.py` stops at the first unset variable and cannot show which ones are missing. `python probe.py [NAMES...]` prints the named variables (default `DB__HOST DB__DBNAME DB__USER DB__ENGINE`) as one JSON line, with `null` for unset
 - Add `-v` to the Poetry command whenever the journey asserts on the plugin. Every plugin message is logged at verbose level, so without `-v` there is no plugin output at all. The plugin lines are on stdout, Poetry's own `Found:`/`Creating virtualenv`/`Using virtualenv` lines on stderr
 - The plugin's messages are the stable handles: `Loading environment variables: <path>`, `Not loading environment variables. Ignored by configuration`, `Not loading environment variables. No valid dotenv filepaths`, `Could not load environment variables. The file does not exist: <path>`
 - `vpd activate` runs `poetry activate -v` in a real PTY through `expect` with `SHELL` pinned (default `/bin/bash`, `TERM=dumb`), waits for a plugin log line, types `--send CMDS` (default: `env | grep -E "^(VIRTUAL_ENV|DB__)" | sort`) between two sentinels, then `exit`. `result.txt` holds only the output between the sentinels
@@ -105,7 +105,7 @@ vpd cleanup                                 delete the sandbox, keep the evidenc
 The host is a venv with Poetry and the checkout installed editable, not a user's `poetry self add poetry-plugin-dotenv` into a pipx, uv-tool or installer-managed Poetry. Entry-point discovery and runtime behavior are the same, but these stay unverified by this skill:
 
 - Building and installing the wheel the way `poetry self add` does (packaging, `py.typed`, the `poetry.application.plugin` entry point in the built metadata)
-- Any Poetry version other than the one doctor printed for the run. The default host is whatever `just install` last put in `.venv`, which drifts from `poetry.lock` until the next install; use `--poetry` for a specific version. Proven so far: 2.5.2 (repo venv), 1.8.5 and 1.5.1 (`--poetry '==1.8.5' --python 3.11`)
+- Any Poetry version other than the one doctor printed for the run. The default host is whatever `just install` last put in `.venv`, which drifts from `poetry.lock` until the next install; use `--poetry` for a specific version. Proven so far: 2.5.3 and 2.5.2 (repo venv), 1.8.5 and 1.5.1 (`--poetry '==1.8.5' --python 3.11`)
 - Windows activation (`Activate.ps1`, `activate.bat`, the `COMSPEC` and PowerShell branches) - this harness drives POSIX shells only
 - The user's own shell rc files, which the sandbox `HOME` deliberately skips. An rc that re-exports variables can mask what `activate` loaded
 
