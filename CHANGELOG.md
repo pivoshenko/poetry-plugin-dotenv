@@ -2,6 +2,43 @@
 
 All notable changes to this project will be documented in this file.
 
+## [4.0.3] - 2026-12-13
+
+### Build
+
+- [deps] Bump dependencies
+- Refresh dependencies
+- Move to python 3.15
+
+### CI/CD
+
+- [release] Publish from the prod environment
+- [release] Install git-cliff from a checksummed archive
+- [release] Push with a step-scoped token and pin fetched tools
+- Pin third-party actions to commit SHAs
+- Standardize workflow input descriptions
+- Bump setup-uv to v10.4.2 and runners to the latest images
+- [zizmor] Rename the config to zizmor.yaml
+
+### Documentation
+
+- [ci] Describe the hardened release workflow
+- [readme] Drop the license badge and crop the banner
+- Standardize contributing, docs, tool links and badges
+- [readme] Standardize the badge row
+- [readme] Crop the banner canvas to its content
+- [readme] Serve a transparent banner that follows the GitHub theme
+- [changelog] Put scopes in square brackets
+
+### Miscellaneous
+
+- Drop comments from workflows and justfiles
+- Format markdown with prettier
+- [verify] Correct the feature maps against observed behavior
+- Drop the stale betterleaksignore comment
+- Drop restating betterleaks ignore comment
+- [changelog] Put scopes in square brackets
+
 ## [4.0.2] - 2026-12-08
 
 ### Bug fixes
@@ -42,6 +79,7 @@ All notable changes to this project will be documented in this file.
 
 ### Release
 
+- V4.0.2
 - V4.0.2
 
 ## [4.0.1] - 2026-11-28
