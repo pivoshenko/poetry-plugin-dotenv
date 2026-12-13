@@ -160,7 +160,7 @@ jobs:
           path: dist
 
   publish-pypi:
-    environment: release
+    environment: prod
     needs: [tag, release, build]
     runs-on: ubuntu-26.04-arm
     permissions:
