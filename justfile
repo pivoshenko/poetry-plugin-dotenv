@@ -24,7 +24,7 @@ audit-package:
       | uvx pip-audit --requirement /dev/stdin --require-hashes --disable-pip
 
 audit-leaks:
-    betterleaks git . --no-banner --redact
+    betterleaks git . --no-banner --redact --ignore-file .betterleaksignore
 
 audit-workflows:
     zizmor .
